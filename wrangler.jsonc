@@ -3,7 +3,10 @@
   "name": "parley",
   "compatibility_date": "2026-09-29",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
+  // One public address: parley.emircyn.com. The workers.dev URL is off so the
+  // demo is not served, or indexed, under two names.
+  "workers_dev": false,
+  "routes": [{ "pattern": "parley.emircyn.com", "custom_domain": true }],
   "preview_urls": false,
   "observability": { "enabled": true },
   "ai": {
@@ -32,6 +35,6 @@
   "vars": {
     // Public values. The secrets TURNSTILE_SECRET and SESSION_SECRET are set with `wrangler secret put`.
     "TURNSTILE_SITE_KEY": "0x4AAAAAAFJmHYMonB277qOO",
-    "TURNSTILE_HOSTNAMES": "parley.emircan-erdemci.workers.dev"
+    "TURNSTILE_HOSTNAMES": "parley.emircyn.com"
   }
 }

@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /chat/
 
-Sitemap: https://parley.emircan-erdemci.workers.dev/sitemap.xml
+Sitemap: https://parley.emircyn.com/sitemap.xml

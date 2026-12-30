@@ -4,7 +4,7 @@
   "description": "An AI chat with streaming replies and live tool cards, built with Nuxt 4 and Nuxt UI on Cloudflare Workers AI.",
   "license": "MIT",
   "author": "Emircan Erdemci (https://github.com/Emircyn)",
-  "homepage": "https://parley.emircan-erdemci.workers.dev",
+  "homepage": "https://parley.emircyn.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Emircyn/parley.git"

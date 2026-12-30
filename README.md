@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://parley.emircan-erdemci.workers.dev"><img alt="Live demo" src="https://img.shields.io/badge/live_demo-parley.workers.dev-000000?style=flat-square"></a>
+  <a href="https://parley.emircyn.com"><img alt="Live demo" src="https://img.shields.io/badge/live_demo-parley.emircyn.com-000000?style=flat-square"></a>
   <a href="https://github.com/Emircyn/parley/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Emircyn/parley/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-111111?style=flat-square"></a>
   <img alt="Nuxt 4" src="https://img.shields.io/badge/Nuxt-4-00DC82?style=flat-square&logo=nuxt&logoColor=white">
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://parley.emircan-erdemci.workers.dev"><b>Try it live</b></a> ·
+  <a href="https://parley.emircyn.com"><b>Try it live</b></a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#run-it-yourself">Run it yourself</a> ·
   <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/Emircyn/parley">Deploy your own</a>
@@ -136,7 +136,7 @@ Open http://localhost:8787. Local runs use your account's daily neurons too.
 
 Or from your machine:
 
-1. Create a Turnstile widget (managed mode) for your `*.workers.dev` hostname.
+1. Create a Turnstile widget (managed mode) for your hostname (a custom domain or `*.workers.dev`).
 2. In `wrangler.jsonc`, set `TURNSTILE_SITE_KEY` and `TURNSTILE_HOSTNAMES`.
 3. Deploy and add the two secrets:
 

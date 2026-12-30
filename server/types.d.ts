@@ -9,7 +9,7 @@ declare module 'h3' {
         TURNSTILE_SECRET?: string
         /** Public Turnstile sitekey, handed to the browser by GET /api/session. */
         TURNSTILE_SITE_KEY?: string
-        /** Comma separated hostnames siteverify must report, e.g. "parley.example.workers.dev". */
+        /** Comma separated hostnames siteverify must report, e.g. "parley.example.com". */
         TURNSTILE_HOSTNAMES?: string
         /** At least 32 random characters used to sign session cookies (wrangler secret). */
         SESSION_SECRET?: string

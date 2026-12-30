@@ -1,6 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 const SITE = {
-  url: 'https://parley.emircan-erdemci.workers.dev',
+  url: 'https://parley.emircyn.com',
   title: 'Parley · AI chat with live tool cards',
   // Under ~125 characters so link previews don't truncate it on mobile.
   description: 'Streaming AI chat with live tool cards for weather, maths and time. Free to try, built with Nuxt UI on Cloudflare.',
