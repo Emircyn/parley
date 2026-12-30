@@ -28,6 +28,7 @@ export function evaluateExpression(input: string): number {
     .toLowerCase()
     .replace(/×/g, '*')
     .replace(/÷/g, '/')
+    .replace(/−/g, '-')
     .replace(/\*\*/g, '^')
     .replace(/(\d),(?=\d{3}(?!\d))/g, '$1') // 2,450 -> 2450
     .replace(/(\d+(?:\.\d+)?)\s*%\s*of\s*/g, '($1/100)*') // 18% of x -> (18/100)*x

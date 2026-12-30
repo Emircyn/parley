@@ -75,11 +75,13 @@ async function fetchWeather(city: string): Promise<WeatherResult | ToolErrorResu
 
 function calculate(expression: string): CalculationResult | ToolErrorResult {
   try {
-    const result = evaluateExpression(expression)
+    const result = evaluateExpression(expression) + 0 // + 0 turns -0 into 0
+    // Ten decimals would show a tiny result such as 1e-12 as "0"; those get scientific notation instead.
+    const tiny = result !== 0 && Math.abs(result) < 1e-6
     return {
       expression,
       result,
-      formatted: new Intl.NumberFormat('en-US', { maximumFractionDigits: 10 }).format(result)
+      formatted: new Intl.NumberFormat('en-US', tiny ? { notation: 'scientific', maximumSignificantDigits: 10 } : { maximumFractionDigits: 10 }).format(result)
     }
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'Invalid expression' }
