@@ -3,7 +3,8 @@ import type { DynamicToolUIPart, ToolUIPart } from 'ai'
 import { getToolName } from 'ai'
 import { isToolStreaming } from '@nuxt/ui/utils/ai'
 
-const props = defineProps<{ part: ToolUIPart | DynamicToolUIPart }>()
+/** `active`: the reply this tool call belongs to is still arriving. */
+const props = defineProps<{ part: ToolUIPart | DynamicToolUIPart, active?: boolean }>()
 
 const name = computed(() => getToolName(props.part))
 const input = computed(() => (props.part.input ?? {}) as Record<string, string | undefined>)
@@ -31,10 +32,18 @@ const errorText = computed(() => {
 
 <template>
   <UChatTool
-    v-if="isToolStreaming(part)"
+    v-if="active && isToolStreaming(part)"
     :text="`${meta.pending}…`"
     :icon="meta.icon"
     streaming
+  />
+
+  <!-- The reply was stopped or failed before the tool answered. -->
+  <UChatTool
+    v-else-if="isToolStreaming(part)"
+    :text="meta.pending"
+    suffix="Stopped"
+    :icon="meta.icon"
   />
 
   <UChatTool

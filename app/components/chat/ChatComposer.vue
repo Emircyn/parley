@@ -13,8 +13,10 @@ const emit = defineEmits<{ submit: [text: string], stop: [], reload: [] }>()
 
 const input = defineModel<string>({ default: '' })
 
+const toast = useToast()
 const typer = useTypewriter(props.examples ?? [])
 const { block, noteSent } = useUsageState()
+const busy = computed(() => props.status === 'submitted' || props.status === 'streaming')
 
 function duration(ms: number) {
   const minutes = Math.max(1, Math.ceil(ms / 60_000))
@@ -43,9 +45,28 @@ function onKeydown(event: KeyboardEvent) {
   input.value = completion.value!
 }
 
+// A locked box is disabled, which drops keyboard focus; hand it back when the box unlocks,
+// unless the visitor has moved on to something else meanwhile.
+let hadFocus = false
+watch(() => !!blockedText.value, (locked) => {
+  if (locked) hadFocus = document.activeElement?.id === PROMPT_ID
+  else if (hadFocus && [document.body, document.getElementById(PROMPT_ID)].includes(document.activeElement as HTMLElement)) nextTick(focusPrompt)
+})
+
 function onSubmit() {
   const text = input.value.trim()
-  if (!text || blockedText.value) return
+  // Enter while a reply is arriving would start a second one alongside it; the text stays in the box.
+  if (!text || blockedText.value || busy.value) return
+  if (text.length > MAX_TEXT_CHARS) {
+    const count = new Intl.NumberFormat('en-US')
+    toast.add({
+      title: 'That message is too long',
+      description: `Messages can be up to ${count.format(MAX_TEXT_CHARS)} characters; this one is ${count.format(text.length)}.`,
+      icon: 'i-lucide-message-square-warning',
+      duration: 5000
+    })
+    return
+  }
   noteSent()
   emit('submit', text)
   input.value = ''

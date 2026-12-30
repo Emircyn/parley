@@ -24,10 +24,26 @@ const { refreshUsage } = useUsageState()
 // Next-message guess from the server's small model, streamed after each reply (not stored).
 const modelSuggestion = ref<string>()
 
+const encoder = new TextEncoder()
+
+// The API reads only the last MAX_MESSAGES and turns away bodies over MAX_BODY_BYTES, so a long chat
+// sends just its recent turns (fewer still if they are large) instead of failing once it has grown.
+function recentMessages(all: UIMessage[]) {
+  let recent = all.slice(-MAX_MESSAGES)
+  while (recent.length > 1 && encoder.encode(JSON.stringify(recent)).length > MAX_BODY_BYTES - 1024) recent = recent.slice(1)
+  return recent
+}
+
 const { messages, status, error, sendMessage, stop, regenerate, clearError } = useChat({
   id,
   messages: loadMessages(id),
-  transport: new DefaultChatTransport({ api: '/api/chat', fetch: sessionFetch }),
+  transport: new DefaultChatTransport({
+    api: '/api/chat',
+    fetch: sessionFetch,
+    prepareSendMessagesRequest: ({ id, messages, trigger, messageId, body }) => ({
+      body: { ...body, id, messages: recentMessages(messages), trigger, messageId }
+    })
+  }),
   onData: (part) => {
     if (part.type === 'data-suggestion') modelSuggestion.value = (part.data as { text?: string }).text
   }
@@ -35,20 +51,18 @@ const { messages, status, error, sendMessage, stop, regenerate, clearError } = u
 
 const input = ref('')
 
-// Persist whenever a turn settles (finished, stopped or failed).
+// Persist when a turn starts, so the message survives a reload mid-reply, and whenever it settles
+// (finished, stopped or failed).
 watch(status, (value) => {
   if (value === 'submitted') modelSuggestion.value = undefined
-  if (value === 'ready' || value === 'error') {
-    saveMessages(id, messages.value)
-    // Sync the limits after every turn (and after a 429), so the box locks or unlocks correctly.
-    refreshUsage()
-  }
+  if (value !== 'streaming') saveMessages(id, messages.value)
+  // Sync the limits after every turn (and after a 429), so the box locks or unlocks correctly.
+  if (value === 'ready' || value === 'error') refreshUsage()
 })
 
 function send(text: string) {
   clearError()
   sendMessage({ text })
-  saveMessages(id, messages.value)
 }
 
 function retry() {
@@ -67,12 +81,13 @@ const busy = computed(() => status.value === 'submitted' || status.value === 'st
 const followUp = computed(() => status.value === 'ready' ? modelSuggestion.value ?? suggestFollowUp(messages.value) : undefined)
 
 const assistantActions = computed(() => [
-  { label: 'Copy', icon: 'i-lucide-copy', onClick: (_: MouseEvent, message: UIMessage) => copyMessage(message) },
+  { 'label': 'Copy', 'aria-label': 'Copy', 'icon': 'i-lucide-copy', 'onClick': (_: MouseEvent, message: UIMessage) => copyMessage(message) },
   {
-    label: 'Regenerate',
-    icon: 'i-lucide-rotate-ccw',
-    disabled: busy.value,
-    onClick: (_: MouseEvent, message: UIMessage) => {
+    'label': 'Regenerate',
+    'aria-label': 'Regenerate',
+    'icon': 'i-lucide-rotate-ccw',
+    'disabled': busy.value,
+    'onClick': (_: MouseEvent, message: UIMessage) => {
       clearError()
       regenerate({ messageId: message.id })
     }
@@ -136,7 +151,10 @@ useSeoMeta({ robots: 'noindex, nofollow' })
           :spacing-offset="160"
         >
           <template #content="{ message }">
-            <ChatMessageParts :message="message" />
+            <ChatMessageParts
+              :message="message"
+              :streaming="busy && message.id === messages.at(-1)?.id"
+            />
           </template>
 
           <template #indicator>

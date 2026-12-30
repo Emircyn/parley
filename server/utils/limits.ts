@@ -1,7 +1,4 @@
-/** Hard caps that keep one request cheap on the daily neuron budget and the Worker's memory. */
-export const MAX_BODY_BYTES = 64 * 1024
-export const MAX_MESSAGES = 16
-export const MAX_TEXT_CHARS = 4_000
+/** Hard caps that keep one request cheap on the daily neuron budget; the request caps are in shared/utils/limits.ts. */
 export const MAX_OUTPUT_TOKENS = 1_500
 
 /** Mirrors CHAT_RATE_LIMITER in wrangler.jsonc, for the usage screen. */

@@ -10,6 +10,7 @@ export interface Conversation {
 const INDEX_KEY = 'parley:conversations'
 const messagesKey = (id: string) => `parley:messages:${id}`
 const TITLE_LENGTH = 48
+let listening = false
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -39,6 +40,14 @@ export function useConversations() {
   const conversations = useState<Conversation[]>('parley:conversations', () => import.meta.client ? read(INDEX_KEY, []) : [])
   // First message typed on the home page, sent by the chat page once it mounts.
   const pending = useState<Record<string, string>>('parley:pending', () => ({}))
+
+  // Another tab changed the history: take its list, or the next save here would overwrite it.
+  if (import.meta.client && !listening) {
+    listening = true
+    window.addEventListener('storage', (event) => {
+      if (event.key === INDEX_KEY) conversations.value = read(INDEX_KEY, [])
+    })
+  }
 
   const sorted = computed(() => [...conversations.value].sort((a, b) => b.updatedAt - a.updatedAt))
 
