@@ -67,7 +67,7 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
-  spaLoadingTemplate: 'app/spa-loading-template.html',
+  spaLoadingTemplate: 'spa-loading-template.html',
 
   runtimeConfig: {
     // Guesses the next message for the Tab hint. Server-only (NUXT_SUGGESTION_MODEL).
