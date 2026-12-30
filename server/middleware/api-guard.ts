@@ -2,7 +2,7 @@
  * First line of defence for /api: only same-origin browser requests with a JSON body get through,
  * and API responses are never cached.
  */
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   if (!event.path.startsWith('/api/')) return
   // Requests the Worker forwards into its own Durable Object (the usage meter) are internal.
   if ((event.context.cloudflare as { durable?: unknown } | undefined)?.durable) return
@@ -21,6 +21,8 @@ export default defineEventHandler((event) => {
   const contentType = getRequestHeader(event, 'content-type') ?? ''
   if (!contentType.startsWith('application/json')) throw createError({ statusCode: 415, statusMessage: 'Unsupported media type' })
 
-  const length = Number(getRequestHeader(event, 'content-length') ?? 0)
-  if (length > MAX_BODY_BYTES) throw createError({ statusCode: 413, statusMessage: 'Payload too large' })
+  // Content-Length is optional (chunked or HTTP/2 uploads), so without one the body itself is measured.
+  const declared = getRequestHeader(event, 'content-length')
+  const length = declared === undefined ? (await readRawBody(event, false))?.byteLength ?? 0 : Number(declared)
+  if (!(length <= MAX_BODY_BYTES)) throw createError({ statusCode: 413, statusMessage: 'Payload too large' })
 })

@@ -39,6 +39,11 @@ export default defineEventHandler(async (event) => {
   // Only the most recent turns go to the model: keeps each reply cheap on the daily neuron budget.
   const messages = history.slice(-MAX_MESSAGES) as UIMessage[]
 
+  // The usage meter is the source of truth for the per-visitor and daily limits the UI shows.
+  // Asked before streamText, which calls the model straight away: a refused message must not cost neurons.
+  const gate = await usageMeter(event, { op: 'message', session: sessionId })
+  if (gate?.allowed === false) return chatError(event, 429, gate.reason ?? 'rate_limit')
+
   const result = streamText({
     model: getChatModel(event),
     instructions: instructions(new Date().toDateString()),
@@ -47,10 +52,6 @@ export default defineEventHandler(async (event) => {
     stopWhen: isStepCount(4),
     maxOutputTokens: MAX_OUTPUT_TOKENS
   })
-
-  // The usage meter is the source of truth for the per-visitor and daily limits the UI shows.
-  const gate = await usageMeter(event, { op: 'message', session: sessionId })
-  if (gate?.allowed === false) return chatError(event, 429, gate.reason ?? 'rate_limit')
 
   const onError = (error: unknown) => {
     console.error('[chat]', error)
